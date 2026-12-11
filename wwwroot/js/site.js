@@ -33,164 +33,264 @@
 
     // Tarjetas de proyectos
 
-    document.querySelectorAll(".details-btn").forEach(button => {
-        button.addEventListener("click", () => {
-            const card = button.closest(".project-card");
-            card.classList.add("active");
-        });
-    });
+    document.querySelectorAll(".projects-container .project-card")
+        .forEach(card => {
 
-    document.querySelectorAll(".close-btn").forEach(button => {
-        button.addEventListener("click", () => {
-            const card = button.closest(".project-card");
-            card.classList.remove("active");
+            const openBtn = card.querySelector(".project-details-btn");
+            const closeBtn = card.querySelector(".project-close-btn");
+            const summary = card.querySelector(".project-summary");
+            const details = card.querySelector(".project-details");
+
+            openBtn.addEventListener("click", () => {
+
+                card.classList.add("active");
+
+                summary.inert = true;
+                details.inert = false;
+
+                openBtn.setAttribute("aria-expanded", "true");
+
+                closeBtn.focus();
+            });
+
+            closeBtn.addEventListener("click", () => {
+
+                card.classList.remove("active");
+
+                summary.inert = false;
+                details.inert = true;
+
+                openBtn.setAttribute("aria-expanded", "false");
+
+                openBtn.focus();
+            });
         });
-    });
+
+    // FORMULARIO DE CONTACTO
 
     (function () {
+
         const form = document.getElementById("contact-form");
+
         if (!form) return;
 
         const submitBtn = document.getElementById("submit-btn");
         const formStatus = document.getElementById("form-status");
-
-        // --- Validación de email ---
+        const captchaStatus = document.getElementById("captcha-status");
         const emailInput = document.getElementById("Email");
-        const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-        let emailError = document.createElement("p");
+
+        // VALIDACIÓN DE CORREO ELECTRÓNICO
+
+        const emailRegex =
+            /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+
+        const emailError = document.createElement("p");
+
         emailError.className = "field-error";
+        emailError.id = "email-error";
+        emailError.setAttribute("aria-live", "polite");
+
         emailInput.insertAdjacentElement("afterend", emailError);
 
+        emailInput.setAttribute("aria-describedby", "email-error");
+
         emailInput.addEventListener("blur", validateEmail);
+
         emailInput.addEventListener("input", () => {
-            if (emailError.textContent) validateEmail();
+
+            if (emailError.textContent) {
+                validateEmail();
+            }
+
         });
 
         function validateEmail() {
+
             const value = emailInput.value.trim();
+
             if (value === "") {
+
                 emailError.textContent = "";
                 emailInput.classList.remove("input-error");
-                return true;
-            }
-            if (!emailRegex.test(value)) {
-                emailError.textContent = "Ingresá un correo válido (ej: usuario@dominio.com)";
-                emailInput.classList.add("input-error");
+                emailInput.removeAttribute("aria-invalid");
+
                 return false;
             }
+
+            if (!emailRegex.test(value)) {
+
+                emailError.textContent =
+                    "Ingresa un correo electrónico válido.";
+
+                emailInput.classList.add("input-error");
+                emailInput.setAttribute("aria-invalid", "true");
+
+                return false;
+            }
+
             emailError.textContent = "";
             emailInput.classList.remove("input-error");
+            emailInput.removeAttribute("aria-invalid");
+
             return true;
         }
 
-        // --- Captcha de emojis ---
-        const captchaOptions = document.getElementById("captcha-options");
-        const captchaTarget = document.getElementById("captcha-target");
-        const captchaStatus = document.getElementById("captcha-status");
+        // INICIALIZACIÓN DE EMAILJS
 
-        const emojiBank = [
-            { emoji: "🐱", name: "gato" },
-            { emoji: "🐶", name: "perro" },
-            { emoji: "🐸", name: "sapo" },
-            { emoji: "🐵", name: "mono" },
-            { emoji: "🦊", name: "zorro" },
-            { emoji: "🐼", name: "panda" },
-            { emoji: "🐰", name: "conejo" },
-            { emoji: "🐷", name: "cerdo" }
-        ];
+        if (typeof emailjs !== "undefined") {
 
-        let correctEmoji = null;
-        let captchaVerified = false;
+            emailjs.init("qEvn2m6r8DFolCecT");
 
-        function shuffle(array) {
-            return [...array].sort(() => Math.random() - 0.5);
+        } else {
+
+            console.error("No se pudo cargar el SDK de EmailJS.");
+
         }
 
-        function renderCaptcha() {
-            captchaVerified = false;
+        // VALIDACIÓN DE GOOGLE RECAPTCHA
+
+        function validateCaptcha() {
+
             captchaStatus.textContent = "";
 
-            const shuffled = shuffle(emojiBank).slice(0, 5);
-            correctEmoji = shuffled[Math.floor(Math.random() * shuffled.length)];
-            captchaTarget.textContent = correctEmoji.name;
-            captchaOptions.innerHTML = "";
+            if (
+                typeof grecaptcha === "undefined" ||
+                typeof grecaptcha.getResponse !== "function"
+            ) {
 
-            shuffled.forEach(item => {
-                const btn = document.createElement("button");
-                btn.type = "button";
-                btn.className = "captcha-option";
-                btn.textContent = item.emoji;
-                btn.setAttribute("aria-label", item.name);
+                captchaStatus.textContent =
+                    "No se pudo cargar la verificación de seguridad.";
 
-                btn.addEventListener("click", () => {
-                    captchaOptions.querySelectorAll(".captcha-option").forEach(b => {
-                        b.classList.remove("correct", "wrong");
-                    });
-
-                    if (item.name === correctEmoji.name) {
-                        btn.classList.add("correct");
-                        captchaStatus.textContent = "Verificado ✓";
-                        captchaStatus.style.color = "#22c55e";
-                        captchaVerified = true;
-                    } else {
-                        btn.classList.add("wrong");
-                        captchaStatus.textContent = "Incorrecto, probá de nuevo";
-                        captchaStatus.style.color = "#ef4444";
-                        captchaVerified = false;
-                    }
-                });
-
-                captchaOptions.appendChild(btn);
-            });
-        }
-
-        renderCaptcha();
-
-        // --- Inicializar EmailJS---
-        if (typeof emailjs !== "undefined") {
-            emailjs.init("qEvn2m6r8DFolCecT");
-        } else {
-            console.error("EmailJS SDK no se cargó. Revisá el <script> en _Layout.cshtml.");
-        }
-
-        // --- Envío del formulario ---
-        form.addEventListener("submit", (e) => {
-            e.preventDefault();
-            formStatus.textContent = "";
-
-            if (!validateEmail()) return;
-
-            if (!captchaVerified) {
-                captchaStatus.textContent = "Verificá el captcha antes de enviar";
                 captchaStatus.style.color = "#ef4444";
+
+                return false;
+            }
+
+            let captchaResponse;
+
+            try {
+
+                captchaResponse = grecaptcha.getResponse();
+
+            } catch (error) {
+
+                captchaStatus.textContent =
+                    "La verificación aún no está disponible. Intenta nuevamente.";
+
+                captchaStatus.style.color = "#ef4444";
+
+                return false;
+            }
+
+            if (!captchaResponse) {
+
+                captchaStatus.textContent =
+                    "Completa la verificación antes de enviar.";
+
+                captchaStatus.style.color = "#ef4444";
+
+                return false;
+            }
+
+            return true;
+        }
+
+        // ENVÍO DEL FORMULARIO
+
+        form.addEventListener("submit", async (e) => {
+
+            e.preventDefault();
+
+            if (submitBtn.disabled) return;
+
+            formStatus.textContent = "";
+            captchaStatus.textContent = "";
+
+            // Validar correo electrónico
+
+            if (!validateEmail()) {
+
+                emailInput.focus();
+
                 return;
             }
+
+            // Validar reCAPTCHA
+
+            if (!validateCaptcha()) return;
+
+            // Comprobar disponibilidad de EmailJS
 
             if (typeof emailjs === "undefined") {
-                formStatus.textContent = "Error: el servicio de envío no está disponible.";
+
+                formStatus.textContent =
+                    "El servicio de envío no está disponible.";
+
                 formStatus.style.color = "#ef4444";
+
                 return;
             }
+
+            // Bloquear botón durante el envío
 
             submitBtn.disabled = true;
             submitBtn.textContent = "Enviando...";
 
-            emailjs.sendForm("service_d7tno0c", "template_g7nvmqq", form)
-                .then(() => {
-                    formStatus.textContent = "¡Mensaje enviado! Te responderé pronto.";
-                    formStatus.style.color = "#22c55e";
-                    form.reset();
-                    renderCaptcha();
-                })
-                .catch((error) => {
-                    formStatus.textContent = "Hubo un error al enviar. Intentá de nuevo o escribime directo por correo.";
-                    formStatus.style.color = "#ef4444";
-                    console.error("EmailJS error:", error);
-                })
-                .finally(() => {
-                    submitBtn.disabled = true;
-                    submitBtn.textContent = "Enviar mensaje";
-                });
+            try {
+
+                await emailjs.sendForm(
+                    "service_d7tno0c",
+                    "template_g7nvmqq",
+                    form
+                );
+
+                formStatus.textContent =
+                    "¡Mensaje enviado correctamente! Te responderé pronto.";
+
+                formStatus.style.color = "#22c55e";
+
+                // Ocultar mensaje después de 10 segundos
+                setTimeout(() => {
+                    formStatus.textContent = "";
+                }, 10000);
+
+                form.reset();
+
+                emailError.textContent = "";
+
+                emailInput.classList.remove("input-error");
+                emailInput.removeAttribute("aria-invalid");
+
+            } catch (error) {
+
+                formStatus.textContent =
+                    "Ocurrió un error al enviar el mensaje. " +
+                    "Intenta nuevamente o contáctame directamente por correo.";
+
+                formStatus.style.color = "#ef4444";
+
+                console.error("EmailJS error:", error);
+
+            } finally {
+
+                submitBtn.disabled = false;
+                submitBtn.textContent = "Enviar mensaje";
+
+                // Solicitar una nueva verificación
+
+                try {
+
+                    grecaptcha.reset();
+
+                } catch (error) {
+
+                    console.error("Error al reiniciar reCAPTCHA:", error);
+
+                }
+
+            }
+
         });
+
     })();
 });
