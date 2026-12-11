@@ -1,63 +1,189 @@
 ﻿@{
     ViewData["Title"] = "Contacto";
 }
+
 <div class="container">
+
     <section class="contact-section">
+
         <h1>Contacto</h1>
-        <p class="subtitle">
-            Buscando la próxima oportunidad para seguir creciendo como desarrollador. Si tienes un proyecto en mente o una vacante disponible, este es un buen lugar para empezar la conversación
+
+        <p class="contact-subtitle">
+            Abierto a nuevas oportunidades profesionales,
+            proyectos y colaboraciones en desarrollo de software.
+            Si tienes una propuesta, estaré encantado de conversar.
         </p>
+
         <div class="contact-wrapper">
-            <div class="card contact-form-card">
+
+            <!-- FORMULARIO -->
+
+            <div class="contact-form-card">
+
+                <h2>Envíame un mensaje</h2>
+
+                <p class="contact-description">
+                    Cuéntame cómo podemos trabajar juntos.
+                </p>
+
                 <form id="contact-form">
-                    <div class="form-group">
+
+                    <div class="contact-field">
                         <label for="Nombre">Nombre</label>
-                        <input type="text" id="Nombre" name="from_name" placeholder="Tu nombre" required />
-                    </div>
-                    <div class="form-group">
-                        <label for="Email">Correo electrónico</label>
-                        <input type="email" id="Email" name="from_email" placeholder="tucorreo@ejemplo.com" required />
+
+                        <input type="text"
+                               id="Nombre"
+                               name="from_name"
+                               placeholder="Tu nombre"
+                               autocomplete="name"
+                               required />
                     </div>
 
-                    <div class="form-group">
+                    <div class="contact-field">
+                        <label for="Email">Correo electrónico</label>
+
+                        <input type="email"
+                               id="Email"
+                               name="from_email"
+                               placeholder="correo@ejemplo.com"
+                               autocomplete="email"
+                               required />
+                    </div>
+
+                    <div class="contact-field">
                         <label for="Asunto">Asunto</label>
-                        <input type="text" id="Asunto" name="subject" placeholder="¿De qué se trata?" required />
+
+                        <input type="text"
+                               id="Asunto"
+                               name="subject"
+                               placeholder="Motivo de contacto"
+                               required />
                     </div>
-                    <div class="form-group">
+
+                    <div class="contact-field">
                         <label for="Mensaje">Mensaje</label>
-                        <textarea id="Mensaje" name="message" rows="6" placeholder="Contame los detalles..." required></textarea>
+
+                        <textarea id="Mensaje"
+                                  name="message"
+                                  rows="6"
+                                  placeholder="Cuéntame los detalles..."
+                                  required></textarea>
                     </div>
-                    <div class="form-group captcha-group">
-                        <label>Verificación: selecciona el <span id="captcha-target">gato</span> <span aria-hidden="true">🔒</span></label>
-                        <div class="captcha-options" id="captcha-options"></div>
-                        <p id="captcha-status"></p>
+
+                    <!-- GOOGLE RECAPTCHA -->
+
+                    <div class="contact-captcha">
+
+                        <h3>Verificación de seguridad</h3>
+
+                        <p class="captcha-description">
+                            Completa la verificación antes de enviar
+                            tu mensaje.
+                        </p>
+
+                        <div class="g-recaptcha"
+                             data-sitekey="6Le7SkUuAAAAAJGvPK9rtCYkO39wOWFYTP4-asTE"
+                             data-theme="dark">
+                        </div>
+
+                        <p id="captcha-status"
+                           aria-live="polite"></p>
+
                     </div>
-                    <button type="submit" class="btn" id="submit-btn">Enviar mensaje</button>
-                    <p id="form-status"></p>
+
+                    <button type="submit"
+                            class="contact-submit-btn"
+                            id="submit-btn">
+                        Enviar mensaje
+                    </button>
+
+                    <p id="form-status"
+                       aria-live="polite"></p>
+
                 </form>
+
             </div>
-            <div class="card contact-info-card">
+
+            <!-- INFORMACIÓN DE CONTACTO -->
+
+            <div class="contact-info-card">
+
                 <h3>Información de contacto</h3>
+
                 <ul class="contact-info-list">
+
                     <li>
-                        <span class="info-label">Email</span>
-                        <a href="mailto:jacob.curin.9@gmail.com">jacob.curin.9@gmail.com</a>
+                        <span class="info-label">
+                            Correo electrónico
+                        </span>
+
+                        <a href="mailto:jacob.curin.9@gmail.com">
+                            jacob.curin.9@gmail.com
+                        </a>
                     </li>
+
                     <li>
-                        <span class="info-label">Pasaje rio belice 3316, Puente Alto</span>
-                        <span>Santiago, Chile</span>
+                        <span class="info-label">
+                            Ubicación
+                        </span>
+
+                        <span>Puente Alto, Santiago</span>
+
+                        <span class="contact-secondary">
+                            Chile
+                        </span>
                     </li>
+
                 </ul>
-                <h3>Redes</h3>
-                <div class="social-links">
-                    <a href="https://github.com/jacobcurin" target="_blank" rel="noopener noreferrer" class="btn btn-outline">
-                        GitHub
+
+                <div class="contact-divider"></div>
+
+                <h3>Redes profesionales</h3>
+
+                <div class="contact-social-links">
+
+                    <a href="https://github.com/jacobcurin"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="contact-social-link">
+                        GitHub <span>↗</span>
                     </a>
-                    <a href="https://www.linkedin.com/in/jacob-curin-antinao-2015021ba/" target="_blank" rel="noopener noreferrer" class="btn btn-outline">
-                        LinkedIn
+
+                    <a href="https://www.linkedin.com/in/jacob-curin-antinao-2015021ba/"
+                       target="_blank"
+                       rel="noopener noreferrer"
+                       class="contact-social-link">
+                        LinkedIn <span>↗</span>
                     </a>
+
                 </div>
+
+                <div class="contact-divider"></div>
+
+                <div class="contact-availability">
+
+                    <div class="availability-header">
+                        <span class="availability-dot"></span>
+                        Abierto a oportunidades
+                    </div>
+
+                    <p>
+                        Interesado en oportunidades de desarrollo
+                        .NET, colaboración en proyectos y
+                        crecimiento profesional.
+                    </p>
+
+                </div>
+
             </div>
+
         </div>
+
     </section>
+
 </div>
+
+@section Scripts {
+    <script src="https://www.google.com/recaptcha/api.js?hl=es"
+            async defer></script>
+}
